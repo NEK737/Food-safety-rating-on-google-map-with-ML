@@ -12,7 +12,7 @@ from folium.plugins import MarkerCluster, HeatMap
 # CONFIG
 # -----------------------
 DATA_FILE = "../../data/processed/map_dataset.csv"  # use your lightweight file for speed; or merged_inspection_iot_data_cleaned.csv
-DEFAULT_CENTER = [40.7128, -74.0060]
+#DEFAULT_CENTER = [40.7128, -74.0060]
 DATA_FILE = "../../data/processed/map_dataset.csv"
 DEFAULT_ZOOM = 11
 SAMPLE_MAX_DEFAULT = 15000     # default cap for responsiveness

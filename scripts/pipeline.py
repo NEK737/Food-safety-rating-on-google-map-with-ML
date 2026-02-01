@@ -44,7 +44,16 @@ df_inspections["DATE"] = pd.to_datetime(df_inspections["INSPECTION DATE"], error
 # Convert IoT timestamps to date only
 df_iot["DATE"] = pd.to_datetime(df_iot["TIMESTAMP"], errors="coerce").dt.date
 
-
+# ========================
+# Aggregate IoT daily (if multiple readings per day)
+# ========================
+df_iot_daily = df_iot.groupby(["CAMIS", "DATE"]).agg({
+    "TEMPERATURE_F": "mean",
+    "HUMIDITY_PERCENT": "mean",
+    "AIR_QUALITY_INDEX": "mean",
+    "SURFACE_SCORE": "mean",
+    "RISK_FLAG": "first"   # keep first or mode, since it’s categorical
+}).reset_index()
 
 
 print("DEBUG: Normalized inspections columns:", df_inspections.columns.tolist())
@@ -91,6 +100,26 @@ df_inspections = df_inspections[df_inspections["INSPECTION DATE"] >= "2015-01-01
 
 
 
+
+# =========================
+# STEP 3: Clean IoT Data
+# =========================
+print("[INFO] Cleaning IoT dataset...")
+
+
+
+df_iot["TIMESTAMP"] = pd.to_datetime(df_iot["TIMESTAMP"], errors="coerce")
+df_iot = df_iot.dropna(subset=["CAMIS"])
+
+df_iot["DATE"] = df_iot["TIMESTAMP"].dt.date
+df_iot_daily = df_iot.groupby(["CAMIS","DATE"]).agg({
+    "TEMPERATURE_F": "mean",
+    "HUMIDITY_PERCENT": "mean",
+    "AIR_QUALITY_INDEX": "mean",
+    "SURFACE_SCORE": "mean",
+    "RISK_FLAG": "first"
+}).reset_index()
+
 # =========================
 # STEP 4: Merge
 # =========================
@@ -99,7 +128,7 @@ print("[INFO] Merging inspections with IoT...")
 df_inspections["DATE"] = df_inspections["INSPECTION DATE"].dt.date
 df_merged = pd.merge(
     df_inspections,
-    df_iot,
+    df_iot_daily,
     on=["CAMIS","DATE"],
     how="left"
 )
